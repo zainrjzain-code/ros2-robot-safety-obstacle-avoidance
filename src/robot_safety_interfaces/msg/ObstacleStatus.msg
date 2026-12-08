@@ -1,19 +1,6 @@
-# Direction-aware obstacle detection status published by obstacle_detector on /obstacle_status.
-std_msgs/Header header
-
-# Overall LiDAR scan health and combined obstacle alert
-bool sensor_data_valid
-bool obstacle_detected
-
-# Front sector (-front_angle_deg to +front_angle_deg around robot +X axis)
-bool front_data_valid
-bool front_obstacle_detected
-float32 front_min_distance
-
-# Rear sector (around robot -X axis, +-180 deg)
-bool rear_data_valid
-bool rear_obstacle_detected
-float32 rear_min_distance
-
-# Human-readable summary of front and rear obstacle status
-string status_message
+# Custom message published by obstacle_detector on /obstacle_status
+std_msgs/Header header          # Timestamp and sensor frame ID (lidar_link)
+bool sensor_data_valid          # True if valid front LiDAR readings were received
+bool obstacle_detected          # True if a front obstacle is within obstacle_threshold (1.0 m)
+float32 front_min_distance      # Closest front obstacle distance in meters (-1.0 if clear or invalid)
+string status_message           # Short human-readable summary of front detection state

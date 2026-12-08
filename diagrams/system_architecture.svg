@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <!-- Clean background -->
+  <rect width="920" height="430" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Title -->
+  <text x="28" y="34" fill="#0f172a" font-size="16" font-weight="700">ROS 2 Robot Safety System - Node &amp; Topic Architecture</text>
+  <text x="28" y="53" fill="#64748b" font-size="12">All velocity commands pass through safety_controller before reaching Gazebo's differential-drive plugin.</text>
+
+  <!-- Container: Gazebo Simulation -->
+  <rect x="24" y="74" width="230" height="330" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="38" y="96" fill="#475569" font-size="11" font-weight="700" letter-spacing="0.5">GAZEBO SIMULATION</text>
+
+  <!-- Container: ROS 2 Safety System -->
+  <rect x="330" y="74" width="566" height="330" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="346" y="96" fill="#1d4ed8" font-size="11" font-weight="700" letter-spacing="0.5">ROS 2 SAFETY LAYER (robot_safety_system)</text>
+
+  <!-- Node: Gazebo LiDAR -->
+  <rect x="44" y="114" width="190" height="68" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="139" y="142" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">gazebo_ros_lidar</text>
+  <text x="139" y="162" text-anchor="middle" fill="#475569" font-size="11">2D LiDAR Sensor (10 Hz)</text>
+
+  <!-- Node: Keyboard Teleop -->
+  <rect x="44" y="210" width="190" height="68" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="139" y="238" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">arrow_teleop</text>
+  <text x="139" y="258" text-anchor="middle" fill="#92400e" font-size="11">Arrow / WASD Keyboard Input</text>
+
+  <!-- Node: Diff Drive Controller -->
+  <rect x="44" y="312" width="190" height="72" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="139" y="340" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">diff_drive_controller</text>
+  <text x="139" y="360" text-anchor="middle" fill="#065f46" font-size="11">4WD Robot Wheels &amp; /odom</text>
+
+  <!-- Node 1: obstacle_detector -->
+  <rect x="360" y="114" width="225" height="68" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="472" y="140" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Node 1: obstacle_detector</text>
+  <text x="472" y="160" text-anchor="middle" fill="#1e40af" font-size="11">Front Cone (-30 to +30 deg)</text>
+
+  <!-- Node 2: safety_controller -->
+  <rect x="360" y="210" width="225" height="74" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="472" y="238" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Node 2: safety_controller</text>
+  <text x="472" y="258" text-anchor="middle" fill="#1e3a8a" font-size="11">STOP / SLOW / ALLOW (10 Hz)</text>
+
+  <!-- Node 3: safety_status_reporter -->
+  <rect x="655" y="210" width="220" height="74" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="765" y="238" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Node 3: status_reporter</text>
+  <text x="765" y="258" text-anchor="middle" fill="#475569" font-size="11">Deduplicated Terminal Logs</text>
+
+  <!-- Arrows -->
+  <!-- /scan -->
+  <line x1="234" y1="148" x2="352" y2="148" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="293" y="138" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">/scan</text>
+  <text x="293" y="163" text-anchor="middle" fill="#64748b" font-size="10">LaserScan</text>
+
+  <!-- /obstacle_status -->
+  <line x1="472" y1="182" x2="472" y2="202" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <text x="548" y="198" fill="#1d4ed8" font-size="11" font-weight="600">/obstacle_status</text>
+
+  <!-- /cmd_vel_raw -->
+  <line x1="234" y1="244" x2="352" y2="244" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="293" y="234" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">/cmd_vel_raw</text>
+  <text x="293" y="259" text-anchor="middle" fill="#64748b" font-size="10">Twist (Raw)</text>
+
+  <!-- /safety_status -->
+  <line x1="585" y1="247" x2="647" y2="247" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="618" y="237" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">/safety_status</text>
+  <text x="618" y="262" text-anchor="middle" fill="#64748b" font-size="10">String</text>
+
+  <!-- /cmd_vel (Safe output back to diff_drive) -->
+  <path d="M 472 284 L 472 348 L 242 348" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text x="362" y="339" text-anchor="middle" fill="#065f46" font-size="11" font-weight="700">/cmd_vel (Verified Safe Twist)</text>
+</svg>

@@ -2,8 +2,8 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>robot_safety_system</name>
-  <version>0.2.0</version>
-  <description>Direction-aware ROS 2 Humble robot safety and LiDAR obstacle avoidance system</description>
+  <version>0.1.0</version>
+  <description>ROS 2 Humble Robot Safety and LiDAR Obstacle Avoidance system</description>
   <maintainer email="zainrjzain@users.noreply.github.com">Zain</maintainer>
   <license>Apache-2.0</license>
 
@@ -14,7 +14,6 @@
   <depend>robot_safety_interfaces</depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
-  <exec_depend>ament_index_python</exec_depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>

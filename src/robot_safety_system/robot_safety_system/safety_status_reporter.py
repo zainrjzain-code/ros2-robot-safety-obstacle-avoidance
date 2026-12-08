@@ -1,11 +1,8 @@
 """Node 3: Safety Status Reporter.
 
-Subscribes to ``/safety_status`` and prints clean, readable terminal logs
-whenever the safety state changes. Suppresses consecutive duplicate messages
-so operators can monitor STOP, SLOW, and ALLOW transitions without log spam.
+Subscribes to /safety_status and logs readable safety state transitions to the
+terminal while filtering out consecutive duplicate messages.
 """
-
-from typing import List, Optional
 
 import rclpy
 from rclpy.node import Node
@@ -13,13 +10,13 @@ from std_msgs.msg import String
 
 
 class SafetyStatusReporter(Node):
-    """Displays deduplicated human-readable safety state transitions."""
+    """Prints human-readable STOP, SLOW, and ALLOW transitions without spam."""
 
-    def __init__(self) -> None:
+    def __init__(self):
         super().__init__('safety_status_reporter')
 
-        # Track the last printed message so identical 10 Hz updates are not repeated
-        self.last_status: Optional[str] = None
+        # Remember the last printed status so identical 10 Hz messages are skipped
+        self.last_status = None
 
         # Subscribe to safety decisions published by safety_controller
         self.status_subscriber = self.create_subscription(
@@ -29,24 +26,21 @@ class SafetyStatusReporter(Node):
             10,
         )
 
-        self.get_logger().info('Safety Status Reporter Started (listening on /safety_status)')
+        self.get_logger().info('Safety Status Reporter Started')
 
-    def status_callback(self, msg: String) -> None:
-        """Print status updates only when the safety message changes."""
-        if msg.data == self.last_status:
-            return
-
-        self.last_status = msg.data
-
-        if msg.data.startswith('STOP'):
-            self.get_logger().warn(f'[STOP]  {msg.data}')
-        elif msg.data.startswith('SLOW'):
-            self.get_logger().info(f'[SLOW]  {msg.data}')
-        else:
-            self.get_logger().info(f'[ALLOW] {msg.data}')
+    def status_callback(self, msg: String):
+        """Log the safety status only when it changes from the previous message."""
+        if msg.data != self.last_status:
+            self.last_status = msg.data
+            if msg.data.startswith('STOP'):
+                self.get_logger().warn(f'[SAFETY] {msg.data}')
+            elif msg.data.startswith('SLOW'):
+                self.get_logger().info(f'[SAFETY] {msg.data}')
+            else:
+                self.get_logger().info(f'[SAFETY] {msg.data}')
 
 
-def main(args: Optional[List[str]] = None) -> None:
+def main(args=None):
     rclpy.init(args=args)
     node = SafetyStatusReporter()
     try:

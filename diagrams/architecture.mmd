@@ -1,23 +1,6 @@
 flowchart LR
-    subgraph GAZEBO["Gazebo Classic 11 Simulation"]
-        ROBOT["4WD Mobile Robot<br/>(my_mobile_robot)"]
-        LIDAR["360Â° 2D LiDAR Sensor<br/>(gazebo_ros_lidar)"]
-        DIFF["Differential Drive Controller<br/>(diff_drive_controller)"]
-        WHEELS["4 Driven Wheels"]
-        ROBOT --- LIDAR
-        DIFF --> WHEELS
-    end
-
-    TELEOP["Keyboard Teleoperation<br/>(arrow_teleop)"]
-
-    subgraph SAFETY["ROS 2 Safety System (robot_safety_system)"]
-        N1["Node 1: obstacle_detector<br/>Front Â±30Â° & Rear Â±30Â°"]
-        N2["Node 2: safety_controller<br/>Direction-Aware Gatekeeper"]
-        N3["Node 3: safety_status_reporter<br/>Deduplicated Status Monitor"]
-    end
-
-    LIDAR -->|"/scan<br/>LaserScan (BEST_EFFORT)"| N1
-    N1 -->|"/obstacle_status<br/>ObstacleStatus (Front + Rear)"| N2
-    TELEOP -->|"/cmd_vel_raw<br/>Twist (Unverified)"| N2
-    N2 -->|"/cmd_vel<br/>Twist (Verified Safe)"| DIFF
-    N2 -->|"/safety_status<br/>String (STOP / SLOW / ALLOW)"| N3
+    LIDAR["gazebo_ros_lidar (2D LiDAR)"] -->|/scan| N1["Node 1: obstacle_detector"]
+    N1 -->|/obstacle_status| N2["Node 2: safety_controller"]
+    TELEOP["arrow_teleop (Keyboard)"] -->|/cmd_vel_raw| N2
+    N2 -->|/cmd_vel| DIFF["diff_drive_controller (4WD)"]
+    N2 -->|/safety_status| N3["Node 3: safety_status_reporter"]

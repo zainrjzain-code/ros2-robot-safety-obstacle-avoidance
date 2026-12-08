@@ -1,34 +1,21 @@
 # ROS 2 Topics & Custom Interfaces
 
-## Topic Reference Table
+## Topic Reference
 
-| Topic | Message Type | Publisher(s) | Subscriber(s) | QoS | Purpose |
+| Topic | Message Type | Publisher | Subscriber | QoS | Purpose |
 |---|---|---|---|---|---|
-| `/scan` | `sensor_msgs/msg/LaserScan` | `gazebo_ros_lidar` | `obstacle_detector` | `BEST_EFFORT` (`sensor_data`) | 360-degree 2D LiDAR distance readings (10 Hz, 0.15â€“12.0 m) |
-| `/obstacle_status` | `robot_safety_interfaces/msg/ObstacleStatus` | `obstacle_detector` | `safety_controller` | `RELIABLE` (depth 10) | Front & rear minimum distances, validity flags, and obstacle alerts |
-| `/cmd_vel_raw` | `geometry_msgs/msg/Twist` | `arrow_teleop` (or planner) | `safety_controller` | `RELIABLE` (depth 10) | Unverified requested velocity from human operator or autonomy |
-| `/cmd_vel` | `geometry_msgs/msg/Twist` | `safety_controller` (sole publisher) | `diff_drive_controller` | `RELIABLE` (depth 10) | Verified safe velocity command sent to the 4WD robot |
-| `/safety_status` | `std_msgs/msg/String` | `safety_controller` | `safety_status_reporter` | `RELIABLE` (depth 10) | Human-readable `ALLOW` / `SLOW` / `STOP` safety decision |
-| `/odom` | `nav_msgs/msg/Odometry` | `diff_drive_controller` | Evaluation / Nav tools | `RELIABLE` | Robot pose and velocity feedback from simulated wheel encoders |
+| `/scan` | `sensor_msgs/msg/LaserScan` | `gazebo_ros_lidar` | `obstacle_detector` | `BEST_EFFORT` | 2D LiDAR scans (`10 Hz`, `0.15 - 12.0 m`) |
+| `/obstacle_status` | `robot_safety_interfaces/msg/ObstacleStatus` | `obstacle_detector` | `safety_controller` | `RELIABLE` (10) | Front obstacle distance & sensor validity |
+| `/cmd_vel_raw` | `geometry_msgs/msg/Twist` | `arrow_teleop` | `safety_controller` | `RELIABLE` (10) | Unverified operator velocity request |
+| `/cmd_vel` | `geometry_msgs/msg/Twist` | `safety_controller` | `diff_drive_controller` | `RELIABLE` (10) | Verified safe velocity command |
+| `/safety_status` | `std_msgs/msg/String` | `safety_controller` | `safety_status_reporter` | `RELIABLE` (10) | Human-readable `STOP` / `SLOW` / `ALLOW` state |
 
-## Custom Message: `robot_safety_interfaces/msg/ObstacleStatus`
+## Custom Message: `ObstacleStatus.msg`
 
 ```text
-std_msgs/Header header
-bool sensor_data_valid
-bool obstacle_detected
-bool front_data_valid
-bool front_obstacle_detected
-float32 front_min_distance
-bool rear_data_valid
-bool rear_obstacle_detected
-float32 rear_min_distance
-string status_message
+std_msgs/Header header          # Timestamp and frame_id (lidar_link)
+bool sensor_data_valid          # True if valid front LiDAR rays were received
+bool obstacle_detected          # True if front_min_distance <= 1.0 m
+float32 front_min_distance      # Closest front hit in meters (-1.0 if clear or invalid)
+string status_message           # Short summary of front detection status
 ```
-
-### Field Conventions
-
-- `front_min_distance` / `rear_min_distance`:
-  - **Positive finite float (m)**: Closest detected obstacle inside that angular sector.
-  - **`-1.0`**: Either the sector is completely clear (all rays returned REP-117 `+inf`, with `*_data_valid = true`), or no valid rays were received (`*_data_valid = false`).
-- `sensor_data_valid`: `true` only when `LaserScan` metadata is valid **and** both front and rear sectors contain valid readings.
