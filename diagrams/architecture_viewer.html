@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ROS 2 Robot Safety System â€” Interactive Architecture Explorer</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --blue: #58a6ff;
+    --green: #3fb950; --yellow: #d29922; --red: #f85149; --purple: #bc8cff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 18px 28px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--panel); }
+  header h1 { margin: 0; font-size: 1.25rem; }
+  header span { color: var(--muted); font-size: 0.9rem; }
+  .layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; padding: 22px 28px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  .canvas-card, .detail-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .hint { font-size: 0.85rem; color: var(--muted); margin: 0 0 12px; }
+  svg { width: 100%; height: auto; display: block; }
+  .node-box { cursor: pointer; transition: transform 0.15s ease, filter 0.15s ease; }
+  .node-box:hover { filter: brightness(1.15); }
+  .node-box.active rect { stroke-width: 3; filter: drop-shadow(0 0 8px rgba(88,166,255,0.65)); }
+  .edge { stroke: #484f58; stroke-width: 2; fill: none; transition: stroke 0.2s, stroke-width 0.2s; }
+  .edge.highlight { stroke: var(--blue); stroke-width: 3.2; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; margin-bottom: 10px; }
+  .b-sim { background: rgba(188,140,255,0.18); color: var(--purple); }
+  .b-safety { background: rgba(63,185,80,0.18); color: var(--green); }
+  .b-teleop { background: rgba(210,153,34,0.18); color: var(--yellow); }
+  .detail-card h2 { margin: 4px 0 8px; font-size: 1.25rem; }
+  .detail-card p { color: #c9d1d9; line-height: 1.5; font-size: 0.93rem; }
+  .section-title { margin: 14px 0 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .kv-list { list-style: none; padding: 0; margin: 0; }
+  .kv-list li { background: #0d1117; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; font-size: 0.86rem; }
+  code { color: var(--blue); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ROS 2 Robot Safety &amp; Obstacle Avoidance â€” Interactive Architecture</h1>
+  <span>ROS 2 Humble Â· Gazebo Classic 11 Â· 360Â° LiDAR</span>
+</header>
+
+<div class="layout">
+  <div class="canvas-card">
+    <p class="hint">Click any ROS 2 node below to inspect its purpose, topics, message types, parameters, and connections.</p>
+    <svg viewBox="0 0 760 440">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#8b949e"/>
+        </marker>
+        <marker id="arrow-hi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#58a6ff"/>
+        </marker>
+      </defs>
+
+      <!-- Edges -->
+      <path id="e-scan" class="edge" d="M 190 95 L 275 95" marker-end="url(#arrow)"/>
+      <text x="232" y="84" text-anchor="middle" fill="#8b949e" font-size="11">/scan</text>
+
+      <path id="e-obs" class="edge" d="M 465 95 L 520 95 L 520 185 L 465 185" marker-end="url(#arrow)"/>
+      <text x="530" y="145" fill="#8b949e" font-size="11">/obstacle_status</text>
+
+      <path id="e-raw" class="edge" d="M 190 210 L 275 210" marker-end="url(#arrow)"/>
+      <text x="232" y="199" text-anchor="middle" fill="#8b949e" font-size="11">/cmd_vel_raw</text>
+
+      <path id="e-cmd" class="edge" d="M 275 235 L 220 235 L 220 345 L 190 345" marker-end="url(#arrow)"/>
+      <text x="230" y="302" fill="#8b949e" font-size="11">/cmd_vel</text>
+
+      <path id="e-stat" class="edge" d="M 370 250 L 370 315" marker-end="url(#arrow)"/>
+      <text x="380" y="288" fill="#8b949e" font-size="11">/safety_status</text>
+
+      <!-- Nodes -->
+      <g class="node-box" data-id="lidar" transform="translate(20, 60)">
+        <rect width="170" height="70" rx="10" fill="#1b1829" stroke="#bc8cff" stroke-width="2"/>
+        <text x="85" y="30" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="bold">gazebo_ros_lidar</text>
+        <text x="85" y="50" text-anchor="middle" fill="#bc8cff" font-size="11">360Â° 2D LiDAR (10 Hz)</text>
+      </g>
+
+      <g class="node-box" data-id="detector" transform="translate(275, 60)">
+        <rect width="190" height="70" rx="10" fill="#122117" stroke="#3fb950" stroke-width="2"/>
+        <text x="95" y="28" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="bold">Node 1: obstacle_detector</text>
+        <text x="95" y="48" text-anchor="middle" fill="#3fb950" font-size="11">Front Â±30Â° &amp; Rear Â±30Â°</text>
+      </g>
+
+      <g class="node-box" data-id="teleop" transform="translate(20, 175)">
+        <rect width="170" height="70" rx="10" fill="#241e10" stroke="#d29922" stroke-width="2"/>
+        <text x="85" y="30" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="bold">arrow_teleop</text>
+        <text x="85" y="50" text-anchor="middle" fill="#d29922" font-size="11">WASD / Arrows Input</text>
+      </g>
+
+      <g class="node-box active" data-id="controller" transform="translate(275, 175)">
+        <rect width="190" height="75" rx="10" fill="#122117" stroke="#58a6ff" stroke-width="2.5"/>
+        <text x="95" y="30" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="bold">Node 2: safety_controller</text>
+        <text x="95" y="50" text-anchor="middle" fill="#58a6ff" font-size="11">STOP / SLOW / ALLOW Gate</text>
+      </g>
+
+      <g class="node-box" data-id="diff" transform="translate(20, 310)">
+        <rect width="170" height="70" rx="10" fill="#1b1829" stroke="#bc8cff" stroke-width="2"/>
+        <text x="85" y="30" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="bold">diff_drive_controller</text>
+        <text x="85" y="50" text-anchor="middle" fill="#bc8cff" font-size="11">4WD Gazebo Actuators</text>
+      </g>
+
+      <g class="node-box" data-id="reporter" transform="translate(275, 315)">
+        <rect width="190" height="70" rx="10" fill="#122117" stroke="#3fb950" stroke-width="2"/>
+        <text x="95" y="28" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="bold">Node 3: safety_status_reporter</text>
+        <text x="95" y="48" text-anchor="middle" fill="#3fb950" font-size="11">Deduplicated State Logs</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="detail-card" id="detail-panel"></div>
+</div>
+
+<script>
+const NODES = {
+  lidar: {
+    badge: ['Gazebo Sensor', 'b-sim'],
+    title: 'gazebo_ros_lidar (360Â° 2D LiDAR)',
+    purpose: 'Simulates a top-mounted 360-degree 2D ray LiDAR (0.15 m to 12.0 m, 360 samples at 10 Hz) on lidar_link with Gaussian noise (Ïƒ = 0.01 m).',
+    inputs: ['Gazebo 3D world geometry & dynamic obstacles'],
+    outputs: ['<code>/scan</code> â€” <code>sensor_msgs/msg/LaserScan</code> (BEST_EFFORT QoS)'],
+    related: ['Node 1: obstacle_detector'],
+    edges: ['e-scan']
+  },
+  detector: {
+    badge: ['Safety Node 1', 'b-safety'],
+    title: 'obstacle_detector',
+    purpose: 'Validates incoming 360Â° LaserScan rays, normalizes angles to [-Ï€, Ï€], evaluates front (Â±30Â°) and rear (Â±30Â° around Â±180Â°) sectors independently, handles REP-117 +inf clear readings, and publishes ObstacleStatus.',
+    inputs: ['<code>/scan</code> â€” <code>sensor_msgs/msg/LaserScan</code> (qos_profile_sensor_data)'],
+    outputs: ['<code>/obstacle_status</code> â€” <code>robot_safety_interfaces/msg/ObstacleStatus</code>'],
+    related: ['gazebo_ros_lidar', 'Node 2: safety_controller'],
+    edges: ['e-scan', 'e-obs']
+  },
+  teleop: {
+    badge: ['Operator Input', 'b-teleop'],
+    title: 'arrow_teleop',
+    purpose: 'Reads keyboard arrow / WASD commands (with multi-byte ANSI escape buffering for high-latency noVNC) and publishes unverified velocity requests strictly to /cmd_vel_raw so the safety layer cannot be bypassed.',
+    inputs: ['Operator keyboard (Arrows / WASD / Space / Speed keys)'],
+    outputs: ['<code>/cmd_vel_raw</code> â€” <code>geometry_msgs/msg/Twist</code>'],
+    related: ['Node 2: safety_controller'],
+    edges: ['e-raw']
+  },
+  controller: {
+    badge: ['Safety Node 2', 'b-safety'],
+    title: 'safety_controller',
+    purpose: 'Sole authoritative publisher on /cmd_vel. Runs a 10 Hz direction-aware safety loop with monotonic sensor (1.0 s) and command (0.5 s) watchdogs, blocking forward motion on front obstacles (â‰¤0.55 m), blocking reverse motion on rear obstacles (â‰¤0.55 m), scaling speed (0.30Ã—) in SLOW zones (â‰¤1.10 m), and guarding in-place turns (â‰¤0.45 m).',
+    inputs: [
+      '<code>/obstacle_status</code> â€” <code>robot_safety_interfaces/msg/ObstacleStatus</code>',
+      '<code>/cmd_vel_raw</code> â€” <code>geometry_msgs/msg/Twist</code>'
+    ],
+    outputs: [
+      '<code>/cmd_vel</code> â€” <code>geometry_msgs/msg/Twist</code> (Verified safe)',
+      '<code>/safety_status</code> â€” <code>std_msgs/msg/String</code> (STOP / SLOW / ALLOW)'
+    ],
+    related: ['Node 1: obstacle_detector', 'arrow_teleop', 'diff_drive_controller', 'Node 3: safety_status_reporter'],
+    edges: ['e-obs', 'e-raw', 'e-cmd', 'e-stat']
+  },
+  diff: {
+    badge: ['Gazebo Actuator', 'b-sim'],
+    title: 'diff_drive_controller (4WD)',
+    purpose: 'Gazebo Classic differential-drive plugin driving all four wheels (front & rear pairs) strictly from verified /cmd_vel commands, and publishing wheel odometry on /odom.',
+    inputs: ['<code>/cmd_vel</code> â€” <code>geometry_msgs/msg/Twist</code>'],
+    outputs: ['<code>/odom</code> â€” <code>nav_msgs/msg/Odometry</code>', 'TF: <code>odom â†’ base_footprint</code>'],
+    related: ['Node 2: safety_controller'],
+    edges: ['e-cmd']
+  },
+  reporter: {
+    badge: ['Safety Node 3', 'b-safety'],
+    title: 'safety_status_reporter',
+    purpose: 'Subscribes to /safety_status and logs readable [STOP], [SLOW], and [ALLOW] state transitions while suppressing consecutive duplicate 10 Hz messages.',
+    inputs: ['<code>/safety_status</code> â€” <code>std_msgs/msg/String</code>'],
+    outputs: ['Clean operator terminal logs (WARN for STOP, INFO for SLOW/ALLOW)'],
+    related: ['Node 2: safety_controller'],
+    edges: ['e-stat']
+  }
+};
+
+function render(id) {
+  const n = NODES[id];
+  document.querySelectorAll('.node-box').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+  document.querySelectorAll('.edge').forEach(el => {
+    const hi = n.edges.includes(el.id);
+    el.classList.toggle('highlight', hi);
+    el.setAttribute('marker-end', hi ? 'url(#arrow-hi)' : 'url(#arrow)');
+  });
+  document.getElementById('detail-panel').innerHTML = `
+    <span class="badge ${n.badge[1]}">${n.badge[0]}</span>
+    <h2>${n.title}</h2>
+    <p>${n.purpose}</p>
+    <div class="section-title">Inputs</div>
+    <ul class="kv-list">${n.inputs.map(i => `<li>${i}</li>`).join('')}</ul>
+    <div class="section-title">Outputs</div>
+    <ul class="kv-list">${n.outputs.map(o => `<li>${o}</li>`).join('')}</ul>
+    <div class="section-title">Connected Nodes</div>
+    <ul class="kv-list">${n.related.map(r => `<li>${r}</li>`).join('')}</ul>
+  `;
+}
+
+document.querySelectorAll('.node-box').forEach(el => el.addEventListener('click', () => render(el.dataset.id)));
+render('controller');
+</script>
+</body>
+</html>

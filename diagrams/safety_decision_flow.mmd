@@ -1,0 +1,28 @@
+flowchart TD
+    START(["10 Hz Control Loop<br/>safety_controller"]) --> S1{"LiDAR /obstacle_status<br/>received within 1.0 s?"}
+    S1 -- No --> STOP_STALE["STOP (0.0 m/s)<br/>Sensor missing or stale"]
+    S1 -- Yes --> S2{"sensor_data_valid<br/>== true?"}
+    S2 -- No --> STOP_INV["STOP (0.0 m/s)<br/>Sensor data invalid"]
+    S2 -- Yes --> S3{"/cmd_vel_raw received<br/>within 0.5 s?"}
+    S3 -- No --> STOP_TO["STOP (0.0 m/s)<br/>Command timeout"]
+    S3 -- Yes --> DIR{"Requested Motion<br/>Direction?"}
+
+    DIR -- "Forward (v > 0)" --> F1{"front_min_distance<br/>â‰¤ 0.55 m?"}
+    F1 -- Yes --> F_STOP["STOP (0.0 m/s)<br/>Front obstacle too close"]
+    F1 -- No --> F2{"front_min_distance<br/>â‰¤ 1.10 m?"}
+    F2 -- Yes --> F_SLOW["SLOW (0.30 Ã— v)<br/>Front obstacle nearby"]
+    F2 -- No --> F_ALLOW["ALLOW (full v)<br/>Front path is clear"]
+
+    DIR -- "Reverse (v < 0)" --> R1{"rear_min_distance<br/>â‰¤ 0.55 m?"}
+    R1 -- Yes --> R_STOP["STOP (0.0 m/s)<br/>Rear obstacle too close"]
+    R1 -- No --> R2{"rear_min_distance<br/>â‰¤ 1.10 m?"}
+    R2 -- Yes --> R_SLOW["SLOW (0.30 Ã— v)<br/>Rear obstacle nearby"]
+    R2 -- No --> R_ALLOW["ALLOW (full v)<br/>Rear path is clear"]
+
+    DIR -- "In-Place Turn (v = 0, Ï‰ â‰  0)" --> T1{"min(front, rear)<br/>â‰¤ 0.45 m?"}
+    T1 -- Yes --> T_STOP["STOP (0.0 rad/s)<br/>Too close to turn"]
+    T1 -- No --> T_ALLOW["ALLOW / SLOW Turn"]
+
+    DIR -- "Zero (v = 0, Ï‰ = 0)" --> ZERO["ALLOW (0.0)<br/>Stationary"]
+
+    STOP_STALE & STOP_INV & STOP_TO & F_STOP & F_SLOW & F_ALLOW & R_STOP & R_SLOW & R_ALLOW & T_STOP & T_ALLOW & ZERO --> PUB["Publish /cmd_vel & /safety_status"]
