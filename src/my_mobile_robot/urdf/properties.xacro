@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!--
+    ===========================================================================
+    Robot Physical & Mounting Parameters (4-Wheel Differential Drive)
+    ===========================================================================
+    Keep ALL dimensions, masses, and sensor mount offsets here.
+    Symmetric front/rear axles give balanced weight distribution and straight
+    tracking, and make future FreeCAD mesh swaps or Ackermann upgrades easy.
+  -->
+
+  <!-- Chassis dimensions (meters) and mass (kg) -->
+  <xacro:property name="chassis_length" value="0.60"/>
+  <xacro:property name="chassis_width"  value="0.40"/>
+  <xacro:property name="chassis_height" value="0.16"/>
+  <xacro:property name="chassis_mass"   value="8.0"/>
+  <!-- Ground clearance under the chassis bottom -->
+  <xacro:property name="ground_clearance" value="0.06"/>
+
+  <!-- 4-Wheel parameters (symmetric front and rear axles) -->
+  <xacro:property name="wheel_radius" value="0.10"/>
+  <xacro:property name="wheel_width"  value="0.05"/>
+  <xacro:property name="wheel_mass"   value="0.8"/>
+  <xacro:property name="front_wheel_x_offset" value="0.18"/>
+  <xacro:property name="rear_wheel_x_offset"  value="-0.18"/>
+  <!-- Lateral gap between chassis side and inner wheel face -->
+  <xacro:property name="wheel_y_gap"    value="0.01"/>
+  <xacro:property name="wheel_y_offset" value="${chassis_width/2.0 + wheel_width/2.0 + wheel_y_gap}"/>
+  <xacro:property name="wheel_separation" value="${2.0 * wheel_y_offset}"/>
+
+  <!-- Derived chassis vertical center in base_link frame (base_link is at wheel axle height) -->
+  <xacro:property name="chassis_z_offset" value="${ground_clearance + chassis_height/2.0 - wheel_radius}"/>
+  <xacro:property name="chassis_top_z"    value="${chassis_z_offset + chassis_height/2.0}"/>
+
+  <!-- Sensor mounting poses relative to base_link -->
+  <!-- 2D LiDAR mounted on top mast for unobstructed 360-degree view -->
+  <xacro:property name="lidar_x" value="0.05"/>
+  <xacro:property name="lidar_y" value="0.0"/>
+  <xacro:property name="lidar_z" value="${chassis_top_z + 0.06}"/>
+  <xacro:property name="lidar_radius" value="0.045"/>
+  <xacro:property name="lidar_height" value="0.05"/>
+
+  <!-- Forward-facing RGB Camera mounted on front top edge -->
+  <xacro:property name="camera_x" value="${chassis_length/2.0 + 0.015}"/>
+  <xacro:property name="camera_y" value="0.0"/>
+  <xacro:property name="camera_z" value="${chassis_top_z - 0.03}"/>
+
+  <!-- IMU mounted near the center of the chassis -->
+  <xacro:property name="imu_x" value="0.0"/>
+  <xacro:property name="imu_y" value="0.0"/>
+  <xacro:property name="imu_z" value="${chassis_z_offset}"/>
+
+  <!-- Optional Depth Camera mounted slightly above RGB camera -->
+  <xacro:property name="depth_cam_x" value="${chassis_length/2.0 + 0.015}"/>
+  <xacro:property name="depth_cam_y" value="0.0"/>
+  <xacro:property name="depth_cam_z" value="${chassis_top_z + 0.025}"/>
+
+  <!-- Materials for RViz visualization -->
+  <material name="chassis_blue">
+    <color rgba="0.15 0.35 0.65 1.0"/>
+  </material>
+  <material name="wheel_dark">
+    <color rgba="0.12 0.12 0.12 1.0"/>
+  </material>
+  <material name="caster_silver">
+    <color rgba="0.70 0.70 0.72 1.0"/>
+  </material>
+  <material name="sensor_red">
+    <color rgba="0.80 0.15 0.15 1.0"/>
+  </material>
+  <material name="sensor_green">
+    <color rgba="0.15 0.70 0.25 1.0"/>
+  </material>
+  <material name="sensor_yellow">
+    <color rgba="0.90 0.75 0.10 1.0"/>
+  </material>
+</robot>

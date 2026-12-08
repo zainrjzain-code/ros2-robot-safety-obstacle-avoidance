@@ -1,0 +1,85 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!--
+    ===========================================================================
+    Robot Mechanical Core (Chassis + 4 Independently Driven Wheels)
+    ===========================================================================
+    Symmetric 4-wheel differential drive (no caster wheel) for straight-line
+    stability and clean turning. Ready for FreeCAD mesh replacement and future
+    4-wheel Ackermann steering upgrade.
+  -->
+
+  <!-- Ground projection frame (REP-120 standard for mobile robots) -->
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_to_base_link" type="fixed">
+    <parent link="base_footprint"/>
+    <child  link="base_link"/>
+    <origin xyz="0.0 0.0 ${wheel_radius}" rpy="0.0 0.0 0.0"/>
+  </joint>
+
+  <!-- Main Chassis Link -->
+  <link name="base_link">
+    <!-- VISUAL: Replace this box with a FreeCAD mesh (<mesh filename="package://..."/>) later -->
+    <visual name="chassis_visual">
+      <origin xyz="0.0 0.0 ${chassis_z_offset}" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+      <material name="chassis_blue"/>
+    </visual>
+
+    <!-- COLLISION: Keep simple primitive box for fast, stable Gazebo physics -->
+    <collision name="chassis_collision">
+      <origin xyz="0.0 0.0 ${chassis_z_offset}" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+    </collision>
+
+    <xacro:inertial_box mass="${chassis_mass}" x="${chassis_length}" y="${chassis_width}" z="${chassis_height}">
+      <origin xyz="0.0 0.0 ${chassis_z_offset}" rpy="0.0 0.0 0.0"/>
+    </xacro:inertial_box>
+  </link>
+
+  <!-- Reusable Driven Wheel Macro -->
+  <xacro:macro name="driven_wheel" params="prefix x_offset y_reflect">
+    <link name="${prefix}_wheel_link">
+      <!-- VISUAL: Replace cylinder with FreeCAD wheel mesh later -->
+      <visual name="${prefix}_wheel_visual">
+        <origin xyz="0.0 0.0 0.0" rpy="${pi/2.0} 0.0 0.0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="wheel_dark"/>
+      </visual>
+
+      <!-- COLLISION: Cylinder aligned with Y-axis -->
+      <collision name="${prefix}_wheel_collision">
+        <origin xyz="0.0 0.0 0.0" rpy="${pi/2.0} 0.0 0.0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+
+      <xacro:inertial_cylinder mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}">
+        <origin xyz="0.0 0.0 0.0" rpy="${pi/2.0} 0.0 0.0"/>
+      </xacro:inertial_cylinder>
+    </link>
+
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child  link="${prefix}_wheel_link"/>
+      <origin xyz="${x_offset} ${y_reflect * wheel_y_offset} 0.0" rpy="0.0 0.0 0.0"/>
+      <!-- Positive rotation about +Y moves the robot forward along +X -->
+      <axis xyz="0.0 1.0 0.0"/>
+      <dynamics damping="0.1" friction="0.05"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Instantiate Front and Rear Wheel Pairs (4-Wheel Differential Drive) -->
+  <xacro:driven_wheel prefix="front_left"  x_offset="${front_wheel_x_offset}" y_reflect="1"/>
+  <xacro:driven_wheel prefix="front_right" x_offset="${front_wheel_x_offset}" y_reflect="-1"/>
+  <xacro:driven_wheel prefix="rear_left"   x_offset="${rear_wheel_x_offset}"  y_reflect="1"/>
+  <xacro:driven_wheel prefix="rear_right"  x_offset="${rear_wheel_x_offset}"  y_reflect="-1"/>
+</robot>

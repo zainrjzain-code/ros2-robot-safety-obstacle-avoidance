@@ -1,0 +1,911 @@
+<?xml version="1.0" ?>
+<!--
+  =============================================================================
+  Beginner-Friendly Outdoor Road Test World (SDF 1.6 / Gazebo Classic 11)
+  =============================================================================
+  What is in this world:
+    - Standard Gazebo sun and ground_plane (built-in, no downloads needed)
+    - A straight 40 m long, 7 m wide two-lane asphalt road along the X-axis
+    - White road-edge lines and dashed yellow center lane markings
+    - Concrete curbs and sidewalks along both sides of the road
+    - Static roadside objects: 2 streetlights, 1 traffic sign, 2 traffic cones,
+      and 1 safe obstacle crate near the far end of the right lane
+    - A clear, open road section (from x = -18 m to x = +10 m) where you can
+      spawn and test your own small car model (suggested spawn: x=-10, y=-1.75, z=0.15)
+
+  Coordinate system reminder (in metres):
+    +X = forward along the road
+    +Y = left side of the road  |  -Y = right side of the road
+    +Z = up (ground_plane is at z = 0)
+  =============================================================================
+-->
+<sdf version="1.6">
+  <world name="practice_road_world">
+
+    <!-- =================================================================== -->
+    <!-- 1. SCENE & LIGHTING SETTINGS                                        -->
+    <!-- =================================================================== -->
+    <scene>
+      <ambient>0.55 0.55 0.55 1</ambient>
+      <background>0.65 0.80 0.95 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <!-- Initial camera view so the road is immediately visible on startup -->
+    <gui fullscreen="0">
+      <camera name="user_camera">
+        <!-- EDITABLE: Camera pose (x y z roll pitch yaw) -->
+        <pose>-22.0 -12.0 8.5 0 0.32 0.45</pose>
+        <view_controller>orbit</view_controller>
+        <projection_type>perspective</projection_type>
+      </camera>
+    </gui>
+
+    <!-- Physics settings (lightweight defaults for a beginner laptop) -->
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <!-- Built-in Gazebo Sun -->
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <!-- Built-in Gazebo Ground Plane (flat ground at z = 0) -->
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+
+    <!-- =================================================================== -->
+    <!-- 2. TWO-LANE ASPHALT ROAD & LANE MARKINGS                            -->
+    <!--    Road length = 40.0 m (x from -20 to +20)                         -->
+    <!--    Road width  =  7.0 m (two 3.5 m lanes, y from -3.5 to +3.5)      -->
+    <!--    Road top surface is at z = 0.02 m                                -->
+    <!--    OPEN TEST SECTION: x = -18 m to x = +10 m is completely clear    -->
+    <!-- =================================================================== -->
+    <model name="asphalt_road">
+      <static>true</static>
+      <!-- EDITABLE: Move the entire road by changing (x y z roll pitch yaw) -->
+      <pose>0 0 0 0 0 0</pose>
+
+      <!-- Main asphalt slab -->
+      <link name="asphalt_road_link">
+        <!-- Center at z = 0.01 with height 0.02 puts road surface at z = 0.02 -->
+        <pose>0 0 0.01 0 0 0</pose>
+
+        <collision name="asphalt_road_collision">
+          <geometry>
+            <box>
+              <!-- EDITABLE: Road length (X), width (Y), thickness (Z) in metres -->
+              <size>40.0 7.0 0.02</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+
+        <visual name="asphalt_road_visual">
+          <geometry>
+            <box>
+              <!-- Keep identical to asphalt_road_collision -->
+              <size>40.0 7.0 0.02</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.18 0.18 0.20 1</ambient>
+            <diffuse>0.22 0.22 0.24 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+      </link>
+
+      <!-- ================================================================= -->
+      <!-- ROAD EDGE LINES (solid white stripes)                             -->
+      <!-- Placed at z = 0.022 m (2 mm above road top surface at z = 0.02 m) -->
+      <!-- ================================================================= -->
+      <link name="road_edge_left_link">
+        <!-- EDITABLE: y = +3.35 puts the line 0.15 m inside the left edge -->
+        <pose>0 3.35 0.022 0 0 0</pose>
+        <visual name="road_edge_left_visual">
+          <geometry>
+            <box>
+              <!-- EDITABLE: Edge line length (X), width (Y), thickness (Z) -->
+              <size>40.0 0.15 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.95 0.95 0.95 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <link name="road_edge_right_link">
+        <!-- EDITABLE: y = -3.35 puts the line 0.15 m inside the right edge -->
+        <pose>0 -3.35 0.022 0 0 0</pose>
+        <visual name="road_edge_right_visual">
+          <geometry>
+            <box>
+              <!-- EDITABLE: Edge line length (X), width (Y), thickness (Z) -->
+              <size>40.0 0.15 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.95 0.95 0.95 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- ================================================================= -->
+      <!-- CENTER DASHED YELLOW LANE MARKINGS                                -->
+      <!-- 8 dashes along y = 0, each 3.0 m long with 2.0 m gaps             -->
+      <!-- Placed at z = 0.022 m so they sit cleanly above the asphalt       -->
+      <!-- ================================================================= -->
+      <link name="center_dash_1_link">
+        <!-- EDITABLE: Dash X position along the road -->
+        <pose>-17.5 0 0.022 0 0 0</pose>
+        <visual name="center_dash_1_visual">
+          <geometry>
+            <box>
+              <!-- EDITABLE: Dash length (X), width (Y), thickness (Z) -->
+              <size>3.0 0.15 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.10 1</ambient>
+            <diffuse>0.98 0.82 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <link name="center_dash_2_link">
+        <pose>-12.5 0 0.022 0 0 0</pose>
+        <visual name="center_dash_2_visual">
+          <geometry>
+            <box>
+              <size>3.0 0.15 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.10 1</ambient>
+            <diffuse>0.98 0.82 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <link name="center_dash_3_link">
+        <pose>-7.5 0 0.022 0 0 0</pose>
+        <visual name="center_dash_3_visual">
+          <geometry>
+            <box>
+              <size>3.0 0.15 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.10 1</ambient>
+            <diffuse>0.98 0.82 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <link name="center_dash_4_link">
+        <pose>-2.5 0 0.022 0 0 0</pose>
+        <visual name="center_dash_4_visual">
+          <geometry>
+            <box>
+              <size>3.0 0.15 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.10 1</ambient>
+            <diffuse>0.98 0.82 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <link name="center_dash_5_link">
+        <pose>2.5 0 0.022 0 0 0</pose>
+        <visual name="center_dash_5_visual">
+          <geometry>
+            <box>
+              <size>3.0 0.15 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.10 1</ambient>
+            <diffuse>0.98 0.82 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <link name="center_dash_6_link">
+        <pose>7.5 0 0.022 0 0 0</pose>
+        <visual name="center_dash_6_visual">
+          <geometry>
+            <box>
+              <size>3.0 0.15 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.10 1</ambient>
+            <diffuse>0.98 0.82 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <link name="center_dash_7_link">
+        <pose>12.5 0 0.022 0 0 0</pose>
+        <visual name="center_dash_7_visual">
+          <geometry>
+            <box>
+              <size>3.0 0.15 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.10 1</ambient>
+            <diffuse>0.98 0.82 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <link name="center_dash_8_link">
+        <pose>17.5 0 0.022 0 0 0</pose>
+        <visual name="center_dash_8_visual">
+          <geometry>
+            <box>
+              <size>3.0 0.15 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.78 0.10 1</ambient>
+            <diffuse>0.98 0.82 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- =================================================================== -->
+    <!-- 3. CURBS AND SIDEWALKS (BOTH SIDES OF THE ROAD)                     -->
+    <!--    Curbs:     0.20 m wide, 0.15 m tall (at y = +/- 3.60 m)          -->
+    <!--    Sidewalks: 2.00 m wide, 0.15 m tall (at y = +/- 4.70 m)          -->
+    <!-- =================================================================== -->
+    <model name="curb_left">
+      <static>true</static>
+      <!-- EDITABLE: Left curb position (x y z roll pitch yaw) -->
+      <pose>0 3.60 0.075 0 0 0</pose>
+      <link name="curb_left_link">
+        <collision name="curb_left_collision">
+          <geometry>
+            <box>
+              <!-- EDITABLE: Curb length (X), width (Y), height (Z) -->
+              <size>40.0 0.20 0.15</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="curb_left_visual">
+          <geometry>
+            <box>
+              <size>40.0 0.20 0.15</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.55 0.55 1</ambient>
+            <diffuse>0.62 0.62 0.62 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="curb_right">
+      <static>true</static>
+      <!-- EDITABLE: Right curb position -->
+      <pose>0 -3.60 0.075 0 0 0</pose>
+      <link name="curb_right_link">
+        <collision name="curb_right_collision">
+          <geometry>
+            <box>
+              <size>40.0 0.20 0.15</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="curb_right_visual">
+          <geometry>
+            <box>
+              <size>40.0 0.20 0.15</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.55 0.55 1</ambient>
+            <diffuse>0.62 0.62 0.62 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="sidewalk_left">
+      <static>true</static>
+      <!-- EDITABLE: Left sidewalk position -->
+      <pose>0 4.70 0.075 0 0 0</pose>
+      <link name="sidewalk_left_link">
+        <collision name="sidewalk_left_collision">
+          <geometry>
+            <box>
+              <!-- EDITABLE: Sidewalk length (X), width (Y), height (Z) -->
+              <size>40.0 2.0 0.15</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="sidewalk_left_visual">
+          <geometry>
+            <box>
+              <size>40.0 2.0 0.15</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.68 0.68 0.66 1</ambient>
+            <diffuse>0.75 0.75 0.72 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="sidewalk_right">
+      <static>true</static>
+      <!-- EDITABLE: Right sidewalk position -->
+      <pose>0 -4.70 0.075 0 0 0</pose>
+      <link name="sidewalk_right_link">
+        <collision name="sidewalk_right_collision">
+          <geometry>
+            <box>
+              <size>40.0 2.0 0.15</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="sidewalk_right_visual">
+          <geometry>
+            <box>
+              <size>40.0 2.0 0.15</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.68 0.68 0.66 1</ambient>
+            <diffuse>0.75 0.75 0.72 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- =================================================================== -->
+    <!-- 4. STATIC ROADSIDE OBJECTS                                          -->
+    <!-- =================================================================== -->
+
+    <!-- 4A. STREETLIGHT 1 (Left sidewalk, resting on sidewalk top z = 0.15) -->
+    <model name="streetlight_1">
+      <static>true</static>
+      <!-- EDITABLE: Streetlight 1 position (x y z roll pitch yaw) -->
+      <pose>6.0 4.40 0.15 0 0 0</pose>
+
+      <!-- Metal base -->
+      <link name="streetlight_1_base_link">
+        <pose>0 0 0.10 0 0 0</pose>
+        <collision name="streetlight_1_base_collision">
+          <geometry>
+            <box>
+              <size>0.36 0.36 0.20</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="streetlight_1_base_visual">
+          <geometry>
+            <box>
+              <size>0.36 0.36 0.20</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.25 0.25 0.28 1</ambient>
+            <diffuse>0.30 0.30 0.33 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- Vertical pole -->
+      <link name="streetlight_1_pole_link">
+        <pose>0 0 2.40 0 0 0</pose>
+        <collision name="streetlight_1_pole_collision">
+          <geometry>
+            <cylinder>
+              <!-- EDITABLE: Pole radius and height -->
+              <radius>0.07</radius>
+              <length>4.40</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="streetlight_1_pole_visual">
+          <geometry>
+            <cylinder>
+              <radius>0.07</radius>
+              <length>4.40</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.30 0.32 0.35 1</ambient>
+            <diffuse>0.38 0.40 0.43 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- Horizontal arm pointing toward the road (-Y direction) -->
+      <link name="streetlight_1_arm_link">
+        <pose>0 -0.65 4.55 0 0 0</pose>
+        <collision name="streetlight_1_arm_collision">
+          <geometry>
+            <box>
+              <size>0.10 1.30 0.10</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="streetlight_1_arm_visual">
+          <geometry>
+            <box>
+              <size>0.10 1.30 0.10</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.30 0.32 0.35 1</ambient>
+            <diffuse>0.38 0.40 0.43 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- Lamp housing -->
+      <link name="streetlight_1_lamp_link">
+        <pose>0 -1.25 4.45 0 0 0</pose>
+        <collision name="streetlight_1_lamp_collision">
+          <geometry>
+            <box>
+              <size>0.30 0.45 0.12</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="streetlight_1_lamp_visual">
+          <geometry>
+            <box>
+              <size>0.30 0.45 0.12</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.92 0.75 1</ambient>
+            <diffuse>1.00 0.96 0.80 1</diffuse>
+            <emissive>0.60 0.55 0.35 1</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 4B. STREETLIGHT 2 (Right sidewalk, rotated 180 deg to face road) -->
+    <model name="streetlight_2">
+      <static>true</static>
+      <!-- EDITABLE: Streetlight 2 position (yaw = 3.14159 rotates arm toward +Y) -->
+      <pose>-8.0 -4.40 0.15 0 0 3.14159</pose>
+
+      <link name="streetlight_2_base_link">
+        <pose>0 0 0.10 0 0 0</pose>
+        <collision name="streetlight_2_base_collision">
+          <geometry>
+            <box>
+              <size>0.36 0.36 0.20</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="streetlight_2_base_visual">
+          <geometry>
+            <box>
+              <size>0.36 0.36 0.20</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.25 0.25 0.28 1</ambient>
+            <diffuse>0.30 0.30 0.33 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <link name="streetlight_2_pole_link">
+        <pose>0 0 2.40 0 0 0</pose>
+        <collision name="streetlight_2_pole_collision">
+          <geometry>
+            <cylinder>
+              <radius>0.07</radius>
+              <length>4.40</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="streetlight_2_pole_visual">
+          <geometry>
+            <cylinder>
+              <radius>0.07</radius>
+              <length>4.40</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.30 0.32 0.35 1</ambient>
+            <diffuse>0.38 0.40 0.43 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <link name="streetlight_2_arm_link">
+        <pose>0 -0.65 4.55 0 0 0</pose>
+        <collision name="streetlight_2_arm_collision">
+          <geometry>
+            <box>
+              <size>0.10 1.30 0.10</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="streetlight_2_arm_visual">
+          <geometry>
+            <box>
+              <size>0.10 1.30 0.10</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.30 0.32 0.35 1</ambient>
+            <diffuse>0.38 0.40 0.43 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <link name="streetlight_2_lamp_link">
+        <pose>0 -1.25 4.45 0 0 0</pose>
+        <collision name="streetlight_2_lamp_collision">
+          <geometry>
+            <box>
+              <size>0.30 0.45 0.12</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="streetlight_2_lamp_visual">
+          <geometry>
+            <box>
+              <size>0.30 0.45 0.12</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.92 0.75 1</ambient>
+            <diffuse>1.00 0.96 0.80 1</diffuse>
+            <emissive>0.60 0.55 0.35 1</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 4C. TRAFFIC SIGN (Right sidewalk, facing cars driving along +X) -->
+    <model name="traffic_sign_1">
+      <static>true</static>
+      <!-- EDITABLE: Traffic sign position on the right sidewalk -->
+      <pose>9.0 -4.15 0.15 0 0 0</pose>
+
+      <!-- Sign post -->
+      <link name="traffic_sign_1_post_link">
+        <pose>0 0 1.10 0 0 0</pose>
+        <collision name="traffic_sign_1_post_collision">
+          <geometry>
+            <cylinder>
+              <!-- EDITABLE: Post radius and height -->
+              <radius>0.04</radius>
+              <length>2.20</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="traffic_sign_1_post_visual">
+          <geometry>
+            <cylinder>
+              <radius>0.04</radius>
+              <length>2.20</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.45 0.45 0.48 1</ambient>
+            <diffuse>0.55 0.55 0.58 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- Red warning/stop sign board -->
+      <link name="traffic_sign_1_board_link">
+        <pose>-0.04 0 2.10 0 0 0</pose>
+        <collision name="traffic_sign_1_board_collision">
+          <geometry>
+            <box>
+              <!-- EDITABLE: Sign board thickness (X), width (Y), height (Z) -->
+              <size>0.04 0.65 0.65</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="traffic_sign_1_board_visual">
+          <geometry>
+            <box>
+              <size>0.04 0.65 0.65</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.80 0.12 0.12 1</ambient>
+            <diffuse>0.90 0.15 0.15 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 4D. TRAFFIC CONE 1 (Built from basic SDF shapes, on right road shoulder) -->
+    <model name="traffic_cone_1">
+      <static>true</static>
+      <!-- EDITABLE: Cone 1 position (z = 0.02 rests directly on the road) -->
+      <pose>12.0 -2.90 0.02 0 0 0</pose>
+
+      <!-- Square rubber base -->
+      <link name="traffic_cone_1_base_link">
+        <pose>0 0 0.025 0 0 0</pose>
+        <collision name="traffic_cone_1_base_collision">
+          <geometry>
+            <box>
+              <size>0.36 0.36 0.05</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="traffic_cone_1_base_visual">
+          <geometry>
+            <box>
+              <size>0.36 0.36 0.05</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.12 0.12 0.12 1</ambient>
+            <diffuse>0.15 0.15 0.15 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- Lower orange cone body -->
+      <link name="traffic_cone_1_lower_link">
+        <pose>0 0 0.175 0 0 0</pose>
+        <collision name="traffic_cone_1_lower_collision">
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.25</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="traffic_cone_1_lower_visual">
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.25</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.95 0.38 0.05 1</ambient>
+            <diffuse>1.00 0.42 0.06 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- White reflective band -->
+      <link name="traffic_cone_1_band_link">
+        <pose>0 0 0.36 0 0 0</pose>
+        <collision name="traffic_cone_1_band_collision">
+          <geometry>
+            <cylinder>
+              <radius>0.09</radius>
+              <length>0.12</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="traffic_cone_1_band_visual">
+          <geometry>
+            <cylinder>
+              <radius>0.09</radius>
+              <length>0.12</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.98 0.98 0.98 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- Upper orange tip -->
+      <link name="traffic_cone_1_top_link">
+        <pose>0 0 0.52 0 0 0</pose>
+        <collision name="traffic_cone_1_top_collision">
+          <geometry>
+            <cylinder>
+              <radius>0.055</radius>
+              <length>0.20</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="traffic_cone_1_top_visual">
+          <geometry>
+            <cylinder>
+              <radius>0.055</radius>
+              <length>0.20</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.95 0.38 0.05 1</ambient>
+            <diffuse>1.00 0.42 0.06 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 4E. TRAFFIC CONE 2 (Second cone further along the right shoulder) -->
+    <model name="traffic_cone_2">
+      <static>true</static>
+      <!-- EDITABLE: Cone 2 position -->
+      <pose>14.0 -2.90 0.02 0 0 0</pose>
+
+      <link name="traffic_cone_2_base_link">
+        <pose>0 0 0.025 0 0 0</pose>
+        <collision name="traffic_cone_2_base_collision">
+          <geometry>
+            <box>
+              <size>0.36 0.36 0.05</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="traffic_cone_2_base_visual">
+          <geometry>
+            <box>
+              <size>0.36 0.36 0.05</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.12 0.12 0.12 1</ambient>
+            <diffuse>0.15 0.15 0.15 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <link name="traffic_cone_2_lower_link">
+        <pose>0 0 0.175 0 0 0</pose>
+        <collision name="traffic_cone_2_lower_collision">
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.25</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="traffic_cone_2_lower_visual">
+          <geometry>
+            <cylinder>
+              <radius>0.12</radius>
+              <length>0.25</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.95 0.38 0.05 1</ambient>
+            <diffuse>1.00 0.42 0.06 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <link name="traffic_cone_2_band_link">
+        <pose>0 0 0.36 0 0 0</pose>
+        <collision name="traffic_cone_2_band_collision">
+          <geometry>
+            <cylinder>
+              <radius>0.09</radius>
+              <length>0.12</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="traffic_cone_2_band_visual">
+          <geometry>
+            <cylinder>
+              <radius>0.09</radius>
+              <length>0.12</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.92 0.92 0.92 1</ambient>
+            <diffuse>0.98 0.98 0.98 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <link name="traffic_cone_2_top_link">
+        <pose>0 0 0.52 0 0 0</pose>
+        <collision name="traffic_cone_2_top_collision">
+          <geometry>
+            <cylinder>
+              <radius>0.055</radius>
+              <length>0.20</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="traffic_cone_2_top_visual">
+          <geometry>
+            <cylinder>
+              <radius>0.055</radius>
+              <length>0.20</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.95 0.38 0.05 1</ambient>
+            <diffuse>1.00 0.42 0.06 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 4F. SAFE OBSTACLE (Bright blue/yellow test barrier in the far right lane) -->
+    <!-- Placed at x = 15.5 m so the open area (x = -18 to +10 m) stays clear      -->
+    <model name="safe_obstacle_1">
+      <static>true</static>
+      <!-- EDITABLE: Obstacle position (z = 0.02 rests on road surface) -->
+      <pose>15.5 -1.75 0.02 0 0 0</pose>
+
+      <link name="safe_obstacle_1_body_link">
+        <!-- Center at z = 0.35 with height 0.70 puts bottom flush on road -->
+        <pose>0 0 0.35 0 0 0</pose>
+        <collision name="safe_obstacle_1_body_collision">
+          <geometry>
+            <box>
+              <!-- EDITABLE: Obstacle depth (X), width (Y), height (Z) -->
+              <size>0.60 1.40 0.70</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="safe_obstacle_1_body_visual">
+          <geometry>
+            <box>
+              <size>0.60 1.40 0.70</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.12 0.45 0.80 1</ambient>
+            <diffuse>0.15 0.55 0.92 1</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- High-visibility yellow top bar -->
+      <link name="safe_obstacle_1_top_link">
+        <pose>0 0 0.75 0 0 0</pose>
+        <collision name="safe_obstacle_1_top_collision">
+          <geometry>
+            <box>
+              <size>0.64 1.44 0.10</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="safe_obstacle_1_top_visual">
+          <geometry>
+            <box>
+              <size>0.64 1.44 0.10</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.80 0.10 1</ambient>
+            <diffuse>1.00 0.85 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>

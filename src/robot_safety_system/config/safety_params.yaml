@@ -1,0 +1,32 @@
+# Configuration parameters for the ROS 2 Robot Safety & Obstacle Avoidance System.
+# Loaded automatically by launch/safety_system.launch.py.
+
+obstacle_detector:
+  ros__parameters:
+    # Distance (m) below which a front or rear obstacle is flagged as detected
+    obstacle_threshold: 1.0
+    # Half-angle (degrees) of the front detection cone around +X (-30 deg to +30 deg)
+    front_angle_deg: 30.0
+    # Half-angle (degrees) of the rear detection cone around -X (+-30 deg around +-180 deg)
+    rear_angle_deg: 30.0
+
+safety_controller:
+  ros__parameters:
+    # Distance (m) from LiDAR below which motion toward an obstacle is blocked (STOP)
+    # Robot chassis extends 0.25 m ahead and 0.35 m behind lidar_link -> >=0.20 m margin
+    stop_distance: 0.55
+    # Distance (m) from LiDAR below which linear speed is reduced (SLOW)
+    slow_distance: 1.10
+    # Minimum clearance (m) required to allow in-place rotation
+    turn_stop_distance: 0.45
+    # Speed multiplier applied in the SLOW zone
+    slow_factor: 0.30
+    # Watchdog timeout (seconds) for /obstacle_status freshness
+    sensor_timeout: 1.0
+    # Watchdog timeout (seconds) for /cmd_vel_raw freshness
+    cmd_timeout: 0.5
+    # Velocity sanity clamps
+    max_linear_speed: 1.5
+    max_angular_speed: 2.0
+    # Control loop update frequency (Hz)
+    control_rate_hz: 10.0

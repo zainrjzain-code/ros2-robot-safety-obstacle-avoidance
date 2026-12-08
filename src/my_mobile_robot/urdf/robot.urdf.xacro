@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="my_mobile_robot">
+  <!-- Toggle optional depth camera (off by default for smoother VNC performance) -->
+  <xacro:arg name="enable_depth_camera" default="false"/>
+
+  <!-- Modular Robot Assembly -->
+  <xacro:include filename="$(find my_mobile_robot)/urdf/properties.xacro"/>
+  <xacro:include filename="$(find my_mobile_robot)/urdf/inertial_macros.xacro"/>
+  <xacro:include filename="$(find my_mobile_robot)/urdf/robot_core.xacro"/>
+  <xacro:include filename="$(find my_mobile_robot)/urdf/sensors.xacro"/>
+  <xacro:include filename="$(find my_mobile_robot)/urdf/gazebo_plugins.xacro"/>
+</robot>
